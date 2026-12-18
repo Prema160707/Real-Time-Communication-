@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Real-Time Communication App</title>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f0f2f5;
+}
+.chat-box {
+    width: 420px;
+    margin: 50px auto;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+}
+h3 {
+    text-align: center;
+}
+.messages {
+    height: 300px;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    padding: 10px;
+}
+.msg {
+    background: #e3f2fd;
+    padding: 8px;
+    margin-top: 6px;
+    border-radius: 6px;
+}
+small {
+    color: gray;
+}
+input, button {
+    width: 100%;
+    padding: 8px;
+    margin-top: 8px;
+}
+.clear {
+    background: #e53935;
+    color: white;
+    border: none;
+}
+.send {
+    background: #1976d2;
+    color: white;
+    border: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-box">
+    <h3>Real-Time Chat App</h3>
+
+    <input id="username" placeholder="Enter your name">
+
+    <div class="messages" id="messages"></div>
+
+    <input id="msgInput" placeholder="Type message" onkeypress="enterKey(event)">
+    
+    <button class="send" onclick="sendMessage()">Send</button>
+    <button class="clear" onclick="clearChat()">Clear Chat</button>
+</div>
+
+<script>
+var firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    databaseURL: "https://YOUR_PROJECT.firebaseio.com",
+    projectId: "YOUR_PROJECT"
+};
+firebase.initializeApp(firebaseConfig);
+
+var database = firebase.database();
+
+function sendMessage() {
+    let name = document.getElementById("username").value;
+    let msg = document.getElementById("msgInput").value;
+    let time = new Date().toLocaleTimeString();
+
+    if(name === "" || msg === "") return;
+
+    database.ref("messages").push({
+        user: name,
+        text: msg,
+        time: time
+    });
+
+    document.getElementById("msgInput").value = "";
+}
+
+database.ref("messages").on("child_added", function(snapshot) {
+    let data = snapshot.val();
+
+    let div = document.createElement("div");
+    div.className = "msg";
+    div.innerHTML = `<b>${data.user}</b>: ${data.text} <br><small>${data.time}</small>`;
+
+    let messages = document.getElementById("messages");
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+});
+
+function clearChat() {
+    database.ref("messages").remove();
+    document.getElementById("messages").innerHTML = "";
+}
+
+function enterKey(event) {
+    if(event.key === "Enter") {
+        sendMessage();
+    }
+}
+</script>
+
+</body>
+</html>
